@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://yourdomain.com/TVRemoteReceiver"
+        version="1.0.0"
+        viewmodes="maximized">
+
+    <tizen:application id="XXXXXXXXXX.TVRemoteReceiver"
+                        package="XXXXXXXXXX"
+                        required_version="6.0"/>
+    <!--
+      id/package (XXXXXXXXXX): PHẢI thay bằng Package ID được Tizen Studio
+      tự sinh ra khi bạn tạo certificate/profile ký ứng dụng (Certificate Manager).
+      Không tự đặt tùy ý, phải khớp với chứng chỉ ký app.
+    -->
+
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+
+    <icon src="icon.png"/>
+    <name>TV Remote Receiver</name>
+
+    <!--
+      ============ QUYỀN CHẠY NGẦM (BACKGROUND SUPPORT) ============
+      Cho phép app tiếp tục giữ kết nối Socket.io khi không ở foreground.
+      LƯU Ý: Samsung Tizen TV có giới hạn khá chặt với background app của
+      bên thứ 3 (không phải app hệ thống) - một số dòng TV sẽ tự động
+      suspend/kill app khi chuyển sang app khác quá lâu để tiết kiệm tài
+      nguyên. Vì vậy cách tin cậy nhất trong thực tế là: đặt app Remote
+      Receiver làm APP MẶC ĐỊNH/APP CHÍNH của TV (Home app thay thế), hoặc
+      chấp nhận rằng khi TV đang mở app khác (như YouTube) mà không phải
+      app này, lệnh gửi tới có thể không được xử lý ngay cho tới khi TV
+      quay lại app Remote Receiver.
+    -->
+    <tizen:setting screen-orientation="landscape"
+                   context-menu="disable"
+                   background-support="enable"
+                   encryption="disable"
+                   install-location="auto"
+                   hwkey-event="enable"/>
+
+    <!-- ============ CÁC PRIVILEGE (QUYỀN) CẦN THIẾT ============ -->
+
+    <!-- Quyền truy cập Internet để kết nối Socket.io tới server -->
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+
+    <!-- Quyền launch/mở ứng dụng khác (YouTube) -->
+    <tizen:privilege name="http://tizen.org/privilege/appmanager.launch"/>
+
+    <!-- Quyền điều khiển âm lượng TV -->
+    <tizen:privilege name="http://developer.samsung.com/privilege/tvaudiocontrol"/>
+
+    <!-- (Tùy chọn) Nếu cần lấy thông tin thiết bị làm TV_ID cố định thay vì random -->
+    <tizen:privilege name="http://tizen.org/privilege/systeminfo"/>
+
+    <!--
+      Nếu Tizen Studio báo thiếu quyền khi build/deploy, kiểm tra lại tại:
+      Project > Tizen Studio > Certificate Manager, đảm bảo profile ký app
+      của bạn (Author + Distributor certificate) đã được đăng ký đúng loại
+      thiết bị Samsung Smart TV (Partner Level nếu cần API nhạy cảm hơn).
+    -->
+
+    <tizen:profile name="tv-samsung"/>
+
+</widget>

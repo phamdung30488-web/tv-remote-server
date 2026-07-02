@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Điều khiển TV từ xa</title>
+<style>
+  body {
+    margin: 0;
+    font-family: -apple-system, Arial, sans-serif;
+    background: #f4f5f7;
+    padding: 20px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  h2 { text-align: center; color: #1a1a2e; }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  input[type=text] {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #4361ee;
+    color: white;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  button.secondary { background: #6c757d; }
+  button.danger { background: #e63946; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+  #statusBar {
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+  .online { background: #d4edda; color: #155724; }
+  .offline { background: #f8d7da; color: #721c24; }
+  #logBox {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    min-height: 20px;
+  }
+</style>
+
+<!-- Cách deploy CDN cho web thường (KHÔNG phải TV) là bình thường -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+  <h2>📱 Điều khiển TV</h2>
+
+  <div class="card">
+    <label>Nhập mã TV (TV_ID):</label>
+    <input type="text" id="tvIdInput" placeholder="vd: tv-a1b2c3d4" />
+    <button onclick="connectToTV()">Kết nối</button>
+  </div>
+
+  <div id="statusBar" class="offline">Chưa kết nối</div>
+
+  <div class="card">
+    <button onclick="sendCommand('go-home')" class="danger">🏠 Về Home (khẩn cấp)</button>
+  </div>
+
+  <div class="card">
+    <label>Mở video YouTube (nhập Video ID):</label>
+    <input type="text" id="youtubeIdInput" placeholder="vd: dQw4w9WgXcQ" />
+    <button onclick="sendYoutube()">▶️ Phát video</button>
+  </div>
+
+  <div class="card">
+    <label>Âm lượng:</label>
+    <div class="row">
+      <button onclick="sendCommand('volume-down')">🔉 Giảm</button>
+      <button onclick="sendCommand('mute')" class="secondary">🔇 Tắt tiếng</button>
+      <button onclick="sendCommand('volume-up')">🔊 Tăng</button>
+    </div>
+  </div>
+
+  <div id="logBox">Sẵn sàng</div>
+
+<script>
+  // TODO: đổi thành domain server thật (giống SERVER_URL trong main.js của TV)
+  const SERVER_URL = "https://your-server-domain.com";
+
+  let socket = null;
+  let currentTvId = null;
+
+  function log(msg) {
+    document.getElementById("logBox").textContent = msg;
+  }
+
+  function setStatus(online) {
+    const bar = document.getElementById("statusBar");
+    if (online) {
+      bar.textContent = "✅ TV đang trực tuyến";
+      bar.className = "online";
+    } else {
+      bar.textContent = "⚠️ TV hiện không trực tuyến";
+      bar.className = "offline";
+    }
+  }
+
+  function connectToTV() {
+    const tvId = document.getElementById("tvIdInput").value.trim();
+    if (!tvId) {
+      alert("Vui lòng nhập mã TV");
+      return;
+    }
+    currentTvId = tvId;
+
+    // Nếu đã có kết nối cũ thì ngắt trước khi tạo mới
+    if (socket) socket.disconnect();
+
+    socket = io(SERVER_URL, { transports: ["websocket"] });
+
+    socket.on("connect", () => {
+      log("Đã kết nối server, đang join room " + tvId);
+      socket.emit("join-room", { tvId: tvId, role: "phone" });
+    });
+
+    socket.on("tv-status", (data) => {
+      setStatus(data.online);
+    });
+
+    socket.on("command-result", (data) => {
+      log(
+        (data.success ? "✔ " : "✘ ") +
+          data.action +
+          (data.message ? ": " + data.message : "")
+      );
+    });
+
+    socket.on("disconnect", () => {
+      log("Mất kết nối server");
+      setStatus(false);
+    });
+  }
+
+  function sendCommand(action, payload) {
+    if (!socket || !currentTvId) {
+      alert("Bạn cần kết nối tới TV trước (nhập mã TV và bấm Kết nối)");
+      return;
+    }
+    socket.emit("command", { tvId: currentTvId, action, payload });
+    log("Đã gửi lệnh: " + action);
+  }
+
+  function sendYoutube() {
+    const videoId = document.getElementById("youtubeIdInput").value.trim();
+    if (!videoId) {
+      alert("Vui lòng nhập Video ID của YouTube");
+      return;
+    }
+    sendCommand("launch-youtube", { videoId });
+  }
+</script>
+</body>
+</html>

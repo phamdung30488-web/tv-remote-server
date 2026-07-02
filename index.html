@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>TV Remote Receiver</title>
+  <!--
+    LƯU Ý: file style.css có thể tách riêng, ở đây để inline cho gọn demo.
+    Font size lớn vì hiển thị trên TV, người dùng đứng xa xem.
+  -->
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f19;
+      color: #ffffff;
+      font-family: "Samsung One", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    #status-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ff4d4d; /* đỏ = mất kết nối */
+      margin-bottom: 20px;
+      transition: background 0.3s;
+    }
+    #status-dot.connected {
+      background: #4dff88; /* xanh = đã kết nối server */
+    }
+    h1 { font-size: 42px; margin: 0 0 10px 0; }
+    p { font-size: 24px; color: #aaaaaa; }
+    #tvId { color: #4da3ff; font-weight: bold; }
+    #log {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      font-size: 18px;
+      color: #666;
+    }
+  </style>
+
+  <!--
+    Thư viện socket.io-client. Với Tizen TV KHÔNG có internet để load CDN lúc runtime
+    là điều bình thường (TV luôn có mạng), nhưng để AN TOÀN và ỔN ĐỊNH,
+    khuyên bạn nên TẢI FILE socket.io.min.js VỀ và để cùng thư mục dự án,
+    rồi trỏ src="./libs/socket.io.min.js" thay vì gọi CDN trực tiếp.
+    (Tizen Store cũng thường yêu cầu không gọi script từ CDN ngoài khi submit app)
+  -->
+  <script src="./libs/socket.io.min.js"></script>
+</head>
+<body>
+  <div id="status-dot"></div>
+  <h1>📺 TV Remote Receiver</h1>
+  <p>Mã TV: <span id="tvId">Đang tạo...</span></p>
+  <p id="serverStatus">Đang kết nối tới server...</p>
+  <div id="log">Sẵn sàng nhận lệnh</div>
+
+  <script src="main.js"></script>
+</body>
+</html>
